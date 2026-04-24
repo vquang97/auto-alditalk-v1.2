@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ALDI Talk">
+<title>ALDI Talk Manager</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  background: #f2f2f7;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+.header {
+  background: linear-gradient(135deg, #0057A8, #0080ff);
+  padding: 56px 20px 24px;
+  text-align: center;
+}
+.header h1 { color: white; font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.header p { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 4px; }
+
+.content { padding: 20px 16px 0; }
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.card-title {
+  font-size: 12px; font-weight: 600; color: #888;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;
+}
+
+.input-group { margin-bottom: 10px; }
+.input-group label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+.input-group input {
+  width: 100%; padding: 12px; border: 1px solid #e0e0e0;
+  border-radius: 10px; font-size: 15px; outline: none; color: #333;
+}
+.input-group input:focus { border-color: #0057A8; }
+
+.login-btn {
+  width: 100%; padding: 13px; background: #0057A8; border: none;
+  border-radius: 10px; font-size: 15px; font-weight: 600;
+  color: white; cursor: pointer; margin-top: 4px;
+}
+.login-btn:active { opacity: 0.85; }
+.login-btn:disabled { opacity: 0.6; }
+
+.logged-badge {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: #1D9E75; font-weight: 500;
+}
+.logout-btn {
+  margin-left: auto; font-size: 12px; color: #888;
+  background: #f0f0f0; border: none; border-radius: 8px;
+  padding: 6px 10px; cursor: pointer;
+}
+
+/* Data card */
+.data-center { text-align: center; padding: 8px 0; }
+.data-big { font-size: 52px; font-weight: 200; color: #0057A8; line-height: 1; }
+.data-big span { font-size: 22px; color: #888; }
+.data-sub { font-size: 13px; color: #aaa; margin-top: 6px; }
+.data-bar { height: 8px; background: #f0f0f0; border-radius: 4px; margin-top: 14px; overflow: hidden; }
+.data-bar-fill { height: 100%; border-radius: 4px; background: #0057A8; transition: width 0.6s ease, background 0.3s; }
+.data-bar-fill.low { background: #E24B4A; }
+.data-bar-fill.warn { background: #f39c12; }
+
+/* Main button */
+.main-btn {
+  width: 100%; padding: 18px; background: #0057A8; border: none;
+  border-radius: 16px; font-size: 18px; font-weight: 700;
+  color: white; cursor: pointer; margin-bottom: 10px; transition: all 0.2s;
+}
+.main-btn:active { opacity: 0.85; transform: scale(0.98); }
+.main-btn.success { background: #1D9E75; }
+.main-btn.error { background: #E24B4A; }
+.main-btn:disabled { opacity: 0.6; }
+
+.status-text { text-align: center; font-size: 13px; color: #888; margin-bottom: 16px; min-height: 18px; }
+.status-text.ok { color: #1D9E75; }
+.status-text.err { color: #E24B4A; }
+
+/* Auto */
+.interval-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.interval-btn {
+  flex: 1; padding: 10px 4px; border: 2px solid #e0e0e0;
+  border-radius: 10px; background: white; font-size: 13px;
+  font-weight: 500; color: #555; cursor: pointer;
+}
+.interval-btn.active { border-color: #0057A8; background: #e8f0ff; color: #0057A8; }
+
+.auto-btn {
+  width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  background: #e8f4e8; color: #2d7a2d; transition: all 0.2s;
+}
+.auto-btn.on { background: #fde8e8; color: #c0392b; }
+.auto-btn:active { opacity: 0.85; }
+
+.countdown { text-align: center; font-size: 13px; color: #0057A8; font-weight: 500; margin-top: 10px; min-height: 18px; }
+.last-check { text-align: center; font-size: 11px; color: #bbb; margin-top: 4px; }
+
+/* Log */
+.log-box {
+  background: #1a1a2e; border-radius: 12px;
+  padding: 12px; max-height: 160px; overflow-y: auto;
+}
+.log-entry { font-family: monospace; font-size: 11px; padding: 2px 0; color: #aaa; }
+.log-entry.ok { color: #4ec94e; }
+.log-entry.err { color: #f07070; }
+.log-entry.info { color: #74b9ff; }
+
+.tip { text-align: center; font-size: 12px; color: #aaa; margin-top: 16px; padding: 0 20px; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ALDI TALK</h1>
+  <p>Datenvolumen-Manager</p>
+</div>
+
+<div class="content">
+
+  <!-- Login card -->
+  <div class="card">
+    <div class="card-title">Tài khoản</div>
+    <div id="loginForm">
+      <div class="input-group">
+        <label>Số điện thoại</label>
+        <input type="tel" id="username" placeholder="+49...">
+      </div>
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="password" placeholder="Mật khẩu">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Đăng nhập</button>
+    </div>
+    <div id="loggedBadge" style="display:none">
+      <div class="logged-badge">
+        <span>✅</span>
+        <span id="loggedUser"></span>
+        <button class="logout-btn" onclick="doLogout()">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data display -->
+  <div class="card">
+    <div class="card-title">Dung lượng còn lại</div>
+    <div class="data-center">
+      <div class="data-big" id="dataNum">-- <span id="dataUnit">MB</span></div>
+      <div class="data-sub" id="dataSub">Chưa kiểm tra</div>
+      <div class="data-bar"><div class="data-bar-fill" id="dataBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Main button -->
+  <button class="main-btn" id="mainBtn" onclick="refill()">+ Lấy thêm 1 GB ngay</button>
+  <div class="status-text" id="statusText">Sẵn sàng</div>
+
+  <!-- Auto -->
+  <div class="card">
+    <div class="card-title">Tự động thêm khi dưới 1 GB</div>
+    <div class="interval-row">
+      <button class="interval-btn" onclick="setInt(30, this)">30 phút</button>
+      <button class="interval-btn active" onclick="setInt(60, this)">1 tiếng</button>
+      <button class="interval-btn" onclick="setInt(120, this)">2 tiếng</button>
+    </div>
+    <button class="auto-btn" id="autoBtn" onclick="toggleAuto()">▶  Bật tự động</button>
+    <div class="countdown" id="countdown"></div>
+    <div class="last-check" id="lastCheck"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="card-title">Log</div>
+    <div class="log-box" id="logBox"><div class="log-entry info">Chờ hoạt động...</div></div>
+  </div>
+
+  <div class="tip">
+    💡 Lưu vào màn hình chính iPhone:<br>
+    Safari → nút chia sẻ → "Thêm vào màn hình chính"
+  </div>
+</div>
+
+<script>
+let intervalMin = 60;
+let autoOn = false;
+let countdownTimer = null;
+let nextRun = 0;
+
+// Khởi động
+window.onload = () => {
+  const u = localStorage.getItem('aldi_user');
+  if (u) document.getElementById('username').value = u;
+  fetchStatus();
+  setInterval(fetchStatus, 30000);
+};
+
+async function fetchStatus() {
+  try {
+    const r = await fetch('/status');
+    const d = await r.json();
+
+    if (d.logged_in) showLoggedIn(d.username || localStorage.getItem('aldi_user') || '');
+
+    if (d.data_mb !== null && d.data_mb !== undefined) {
+      const mb = d.data_mb;
+      if (mb >= 1024) {
+        document.getElementById('dataNum').innerHTML = (mb/1024).toFixed(2) + ' <span id="dataUnit">GB</span>';
+      } else {
+        document.getElementById('dataNum').innerHTML = mb + ' <span id="dataUnit">MB</span>';
+      }
+      const pct = Math.min(100, (mb / 2048) * 100);
+      const bar = document.getElementById('dataBar');
+      bar.style.width = pct + '%';
+      bar.className = 'data-bar-fill' + (mb < 500 ? ' low' : mb < 1024 ? ' warn' : '');
+      document.getElementById('dataSub').textContent = mb < 1024 ? '⚠ Sắp hết dung lượng!' : 'Còn đủ dùng ✓';
+    }
+
+    if (d.last_check) document.getElementById('lastCheck').textContent = 'Kiểm tra lần cuối: ' + d.last_check;
+    if (d.logs) renderLogs(d.logs);
+  } catch(e) {}
+}
+
+function renderLogs(logs) {
+  document.getElementById('logBox').innerHTML = logs.map(l =>
+    `<div class="log-entry ${l.tag}">[${l.time}] ${l.msg}</div>`
+  ).join('') || '<div class="log-entry info">Chưa có log</div>';
+}
+
+function showLoggedIn(user) {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('loggedBadge').style.display = 'block';
+  document.getElementById('loggedUser').textContent = user;
+}
+
+async function doLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  if (!username || !password) { setStatus('Nhập đầy đủ thông tin!', 'err'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang đăng nhập...';
+  setStatus('Đang kết nối...', '');
+
+  try {
+    const r = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      localStorage.setItem('aldi_user', username);
+      showLoggedIn(username);
+      setStatus('✅ Đăng nhập thành công!', 'ok');
+      fetchStatus();
+    } else {
+      setStatus('❌ ' + (d.error || 'Lỗi đăng nhập'), 'err');
+      btn.disabled = false;
+      btn.textContent = 'Đăng nhập';
+    }
+  } catch(e) {
+    setStatus('❌ Lỗi kết nối server', 'err');
+    btn.disabled = false;
+    btn.textContent = 'Đăng nhập';
+  }
+}
+
+function doLogout() {
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('loggedBadge').style.display = 'none';
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = 'Đăng nhập';
+  setStatus('Đã đăng xuất', '');
+}
+
+async function refill() {
+  const btn = document.getElementById('mainBtn');
+  btn.disabled = true; btn.textContent = 'Đang kết nối...'; btn.className = 'main-btn';
+  setStatus('Đang gửi yêu cầu...', '');
+  try {
+    const r = await fetch('/refill', { method: 'POST' });
+    const d = await r.json();
+    if (d.success) {
+      btn.className = 'main-btn success'; btn.textContent = '✓ Đã thêm 1 GB!';
+      setStatus('✅ Thành công!', 'ok');
+    } else {
+      btn.className = 'main-btn error'; btn.textContent = 'Thử lại';
+      setStatus('❌ ' + (d.error || 'Lỗi'), 'err');
+    }
+  } catch(e) {
+    btn.className = 'main-btn error'; btn.textContent = 'Thử lại';
+    setStatus('❌ Lỗi kết nối server', 'err');
+  }
+  setTimeout(() => { btn.className = 'main-btn'; btn.textContent = '+ Lấy thêm 1 GB ngay'; btn.disabled = false; }, 3000);
+}
+
+function setInt(min, el) {
+  intervalMin = min;
+  document.querySelectorAll('.interval-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (autoOn) {
+    nextRun = Date.now() + intervalMin * 60000;
+    fetch('/auto', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({enabled: true, interval: intervalMin}) });
+  }
+}
+
+async function toggleAuto() {
+  autoOn = !autoOn;
+  const btn = document.getElementById('autoBtn');
+  await fetch('/auto', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({enabled: autoOn, interval: intervalMin}) });
+  if (autoOn) {
+    btn.textContent = '⏹  Tắt tự động'; btn.className = 'auto-btn on';
+    nextRun = Date.now() + intervalMin * 60000;
+    startCountdown();
+  } else {
+    btn.textContent = '▶  Bật tự động'; btn.className = 'auto-btn';
+    clearInterval(countdownTimer);
+    document.getElementById('countdown').textContent = '';
+  }
+}
+
+function startCountdown() {
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    if (!autoOn) return;
+    const secs = Math.max(0, Math.floor((nextRun - Date.now()) / 1000));
+    const m = Math.floor(secs/60).toString().padStart(2,'0');
+    const s = (secs%60).toString().padStart(2,'0');
+    document.getElementById('countdown').textContent = `Kiểm tra tiếp: ${m}:${s}`;
+    if (secs <= 0) nextRun = Date.now() + intervalMin * 60000;
+  }, 1000);
+}
+
+function setStatus(msg, type) {
+  const el = document.getElementById('statusText');
+  el.textContent = msg; el.className = 'status-text ' + (type||'');
+}
+</script>
+</body>
+</html>
